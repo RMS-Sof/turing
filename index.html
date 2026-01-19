@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Turing Omnibus MK-IV</title>
+    <style>
+        :root {
+            --metal-dark: #5a5a5a;
+            --metal-light: #a0a0a0;
+            --rust: #8b4513;
+            --crt-green: #33ff33;
+            --crt-bg: #112211;
+            --tape-paper: #f4e4bc;
+        }
+
+        body {
+            background-color: #222;
+            background-image: radial-gradient(circle at center, #333, #111);
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        /* --- Main Chassis --- */
+        .machine-chassis {
+            width: 900px;
+            background: linear-gradient(180deg, var(--metal-light), var(--metal-dark));
+            border: 8px solid #444;
+            border-radius: 20px;
+            box-shadow: 
+                inset 0 0 20px rgba(0,0,0,0.8),
+                0 20px 40px rgba(0,0,0,0.6);
+            position: relative;
+            padding: 30px;
+        }
+
+        /* Screws for realism */
+        .screw {
+            width: 20px; height: 20px;
+            background: radial-gradient(circle, #ccc, #666);
+            border-radius: 50%;
+            position: absolute;
+            border: 1px solid #333;
+            box-shadow: inset 1px 1px 2px rgba(255,255,255,0.5);
+        }
+        .screw::after { content: ''; position: absolute; top: 9px; left: 2px; width: 16px; height: 2px; background: #333; transform: rotate(45deg); }
+        .tl { top: 10px; left: 10px; } .tr { top: 10px; right: 10px; }
+        .bl { bottom: 10px; left: 10px; } .br { bottom: 10px; right: 10px; }
+
+        h1 {
+            text-align: center;
+            text-transform: uppercase;
+            color: #222;
+            text-shadow: 1px 1px 0 #eee, -1px -1px 0 #666;
+            margin-top: 0;
+            border-bottom: 3px dashed #444;
+            padding-bottom: 15px;
+        }
+
+        /* --- Navigation Switches --- */
+        .nav-panel {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: #444;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: inset 0 0 15px #000;
+        }
+
+        .switch-btn {
+            flex: 1;
+            background: linear-gradient(to bottom, #888, #555);
+            border: 3px solid #333;
+            color: #ddd;
+            padding: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-align: center;
+            border-radius: 5px;
+            box-shadow: 0 5px 0 #222, 0 7px 10px rgba(0,0,0,0.5);
+            transition: all 0.1s;
+            position: relative;
+            top: 0;
+        }
+
+        .switch-btn.active {
+            background: linear-gradient(to bottom, #666, #444);
+            color: var(--crt-green);
+            box-shadow: 0 2px 0 #222, inset 0 0 10px rgba(0,0,0,0.5);
+            top: 3px;
+            border-color: var(--crt-green);
+        }
+
+        /* --- Content Areas --- */
+        .tm-panel {
+            display: none; /* Hidden by default */
+            background: #777;
+            padding: 25px;
+            border: 4px solid #333;
+            border-radius: 10px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        .tm-panel.active-panel {
+            display: block;
+        }
+
+        .description-box {
+            background: var(--tape-paper);
+            padding: 15px;
+            border: 2px solid #8b4513;
+            margin-bottom: 20px;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+            font-family: sans-serif;
+            line-height: 1.4;
+        }
+        .humor-tag {
+            font-style: italic;
+            color: #555;
+            border-top: 1px dotted #8b4513;
+            padding-top: 5px;
+            margin-top: 10px;
+            display: block;
+        }
+
+        /* --- The Tape Mechanism View --- */
+        .mechanism-view {
+            background: #333;
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid #111;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        /* CRT Monitor */
+        .crt-monitor {
+            background-color: var(--crt-bg);
+            color: var(--crt-green);
+            padding: 15px;
+            height: 80px;
+            border-radius: 10px;
+            border: 5px solid #555;
+            box-shadow: inset 0 0 20px #000;
+            font-family: 'Courier New', Courier, monospace;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        .crt-monitor::before {
+            content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }
+
+        /* The Tape and Head */
+        .tape-container {
+            height: 60px;
+            background: #222;
+            border-top: 2px solid #555;
+            border-bottom: 2px solid #555;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .tape-strip {
+            display: flex;
+            position: absolute;
+            left: -50px;
+            top: 5px;
+            transition: transform 0.5s ease-in-out;
+        }
+        .tape-cell {
+            width: 50px; height: 50px;
+            background: var(--tape-paper);
+            border: 1px solid #ccc;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: bold; font-size: 1.5rem;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+        }
+        .read-head {
+            position: absolute;
+            left: 50%; top: 0;
+            transform: translateX(-50%);
+            width: 60px; height: 70px;
+            background: linear-gradient(to right, #666, #999, #666);
+            border: 2px solid #333;
+            z-index: 10;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+        }
+        .read-head::after {
+            content: 'HEAD';
+            position: absolute; bottom: 5px; width: 100%; text-align: center; font-size: 0.7rem; color: #222;
+        }
+        .sensor-light {
+            width: 15px; height: 15px; background: #ff0000; border-radius: 50%; margin: 5px auto;
+            border: 2px solid #333;
+        }
+        .sensor-light.blink { animation: blink 0.2s infinite alternate; }
+        @keyframes blink { from { background: #ff0000; box-shadow: none;} to { background: #ff5555; box-shadow: 0 0 10px #ff5555; }}
+
+        /* Specific TM Styles */
+        .multi-tape-stack .tape-container {
+            height: 40px;
+        }
+        .multi-tape-stack .tape-cell {
+            width: 40px; height: 35px; font-size: 1rem;
+        }
+        .multi-tape-stack .read-head {
+            height: 45px; width: 50px;
+        }
+        
+        .ntm-head {
+            opacity: 0.7;
+            filter: blur(1px);
+        }
+
+        /* Action Button */
+        .run-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to bottom, #d32f2f, #b71c1c);
+            border: 4px solid #7f0000;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #5c0000, 0 10px 15px rgba(0,0,0,0.4);
+            border-radius: 50px;
+        }
+        .run-btn:active {
+            top: 5px;
+            box-shadow: 0 3px 0 #5c0000, inset 0 0 10px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="machine-chassis">
+    <div class="screw tl"></div><div class="screw tr"></div><div class="screw bl"></div><div class="screw br"></div>
+
+    <h1>The Turing Omnibus MK-IV</h1>
+
+    <div class="nav-panel">
+        <div class="switch-btn active" onclick="showPanel('standard-tm', this)">Standard DTM</div>
+        <div class="switch-btn" onclick="showPanel('nondeterministic-tm', this)">Nondeterministic TM</div>
+        <div class="switch-btn" onclick="showPanel('multi-tape-tm', this)">Multi-Tape TM</div>
+        <div class="switch-btn" onclick="showPanel('universal-tm', this)">Universal TM</div>
+    </div>
+
+    <div id="standard-tm" class="tm-panel active-panel">
+        <div class="description-box">
+            <strong>The Standard Deterministic TM (DTM)</strong><br>
+            The classic model. One infinite tape, one read/write head. At any given state and symbol, it knows exactly what to do next. No ambiguity.
+            <span class="humor-tag">Humor: Basically a very bureaucratic accountant. It follows the rules precisely, one agonizing step at a time, and panics if you give it something unexpected. Has zero imagination.</span>
+        </div>
+        <div class="mechanism-view">
+            <div class="crt-monitor" id="dtm-screen">> STATUS: IDLE. Waiting for input tape...</div>
+            <div class="tape-container">
+                <div class="read-head"><div class="sensor-light" id="dtm-light"></div></div>
+                <div class="tape-strip" id="dtm-tape">
+                    <div class="tape-cell">#</div><div class="tape-cell">1</div><div class="tape-cell">0</div><div class="tape-cell">1</div><div class="tape-cell">1</div><div class="tape-cell">0</div><div class="tape-cell">#</div><div class="tape-cell">#</div>
+                </div>
+            </div>
+        </div>
+        <button class="run-btn" onclick="simulate('dtm')">ENGAGE SEQUENTIAL PROCESSING</button>
+    </div>
+
+    <div id="nondeterministic-tm" class="tm-panel">
+        <div class="description-box">
+            <strong>The Nondeterministic TM (NTM)</strong><br>
+            For a given state and symbol, it can choose from *multiple* possible actions simultaneously. If *any* branch leads to an accept state, the whole machine accepts.
+            <span class="humor-tag">Humor: The student who guesses "C" on every multiple-choice question and somehow passes. It has severe commitment issues and tries every possibility at once just in case. It doesn't actually work harder, it just gets incredibly lucky.</span>
+        </div>
+        <div class="mechanism-view">
+            <div class="crt-monitor" id="ntm-screen">> STATUS: Existing in superposition. Why choose one path when you can choose ALL paths?</div>
+            <div class="tape-container">
+                <div class="read-head ntm-head" style="left: 45%; opacity:0.5;"><div class="sensor-light"></div></div>
+                <div class="read-head ntm-head" style="left: 55%; opacity:0.5;"><div class="sensor-light"></div></div>
+                <div class="read-head"><div class="sensor-light" id="ntm-light"></div></div>
+                <div class="tape-strip" id="ntm-tape">
+                    <div class="tape-cell">#</div><div class="tape-cell">A</div><div class="tape-cell">?</div><div class="tape-cell">B</div><div class="tape-cell">?</div><div class="tape-cell">C</div><div class="tape-cell">#</div>
+                </div>
+            </div>
+        </div>
+        <button class="run-btn" onclick="simulate('ntm')">INITIATE QUANTUM GUESSING</button>
+    </div>
+
+    <div id="multi-tape-tm" class="tm-panel">
+        <div class="description-box">
+            <strong>The Multi-Tape TM</strong><br>
+            Has several tapes, each with its own independent read/write head. The central control unit coordinates them all. It's proven to be equivalent in power to a standard single-tape TM, just faster.
+            <span class="humor-tag">Humor: The ultimate corporate multitasker. It thinks having three desks makes it smarter, but it's really just doing the same job more anxiously. Constantly complains about burnout but secretly loves the chaos.</span>
+        </div>
+        <div class="mechanism-view multi-tape-stack">
+            <div class="crt-monitor" id="mtm-screen">> STATUS: Juggling inputs. TAPE 2 is slacking off. Send help.</div>
+            
+            <div class="tape-container">
+                <div class="read-head"><div class="sensor-light" id="mtm-light1"></div></div>
+                <div class="tape-strip" id="mtm-tape1">
+                    <div class="tape-cell">I</div><div class="tape-cell">N</div><div class="tape-cell">P</div><div class="tape-cell">U</div><div class="tape-cell">T</div><div class="tape-cell">#</div>
+                </div>
+            </div>
+             <div class="tape-container">
+                <div class="read-head"><div class="sensor-light" id="mtm-light2"></div></div>
+                <div class="tape-strip" id="mtm-tape2" style="left: -100px;">
+                    <div class="tape-cell">#</div><div class="tape-cell">W</div><div class="tape-cell">O</div><div class="tape-cell">R</div><div class="tape-cell">K</div><div class="tape-cell">#</div>
+                </div>
+            </div>
+             <div class="tape-container">
+                <div class="read-head"><div class="sensor-light" id="mtm-light3"></div></div>
+                <div class="tape-strip" id="mtm-tape3" style="left: -20px;">
+                    <div class="tape-cell">O</div><div class="tape-cell">U</div><div class="tape-cell">T</div><div class="tape-cell">P</div><div class="tape-cell">U</div><div class="tape-cell">T</div>
+                </div>
+            </div>
+        </div>
+        <button class="run-btn" onclick="simulate('mtm')">MAXIMUM OVERDRIVE</button>
+    </div>
+
+     <div id="universal-tm" class="tm-panel">
+        <div class="description-box">
+            <strong>The Universal TM (UTM)</strong><br>
+            A TM that can simulate *any* other TM. You feed it the description of another machine on its tape, and it pretends to be that machine.
+            <span class="humor-tag">Humor: Having a massive identity crisis. It's an actor playing another actor. "I'm the dude playing the dude disguised as another dude." It has no personality of its own, just a really good impression of yours.</span>
+        </div>
+        <div class="mechanism-view">
+            <div class="crt-monitor" id="utm-screen">> STATUS: Loading simulation matrix... Who am I today?</div>
+            <div class="tape-container">
+                <div class="read-head"><div class="sensor-light" id="utm-light"></div></div>
+                <div class="tape-strip" id="utm-tape">
+                    <div class="tape-cell" style="font-size: 0.8rem;">[RULE: q1,0->q2,1,R]</div>
+                    <div class="tape-cell" style="font-size: 0.8rem;">[INPUT: 0011]</div>
+                    <div class="tape-cell">#</div>
+                </div>
+            </div>
+             <div style="margin-top: 10px; border: 2px solid var(--crt-green); padding: 5px; text-align: center; color: var(--crt-green); font-size: 0.8rem;">
+                 [ VIRTUAL MACHINE OUTPUT ]<br>
+                 <span id="utm-virtual-output">Loading...</span>
+             </div>
+        </div>
+        <button class="run-btn" onclick="simulate('utm')">RUN SIMULATION WITHIN SIMULATION</button>
+    </div>
+
+</div>
+
+<script>
+    // --- Navigation Logic ---
+    function showPanel(panelId, btnElement) {
+        // Hide all panels
+        document.querySelectorAll('.tm-panel').forEach(p => p.classList.remove('active-panel'));
+        // Deactivate all buttons
+        document.querySelectorAll('.switch-btn').forEach(b => b.classList.remove('active'));
+
+        // Show selected panel and activate button
+        document.getElementById(panelId).classList.add('active-panel');
+        btnElement.classList.add('active');
+    }
+
+    // --- Simulation Animation Logic (Smoke and Mirrors) ---
+    function simulate(type) {
+        const screen = document.getElementById(`${type}-screen`);
+        const tape = document.getElementById(`${type}-tape`);
+        const light = document.getElementById(`${type}-light`);
+        
+        // Reset animations
+        tape.style.transform = "translateX(0)";
+        if(light) light.classList.remove('blink');
+
+        switch(type) {
+            case 'dtm':
+                screen.innerText = "> PROCESSING: Reading state q0. Moving Right. Writing 1.";
+                light.classList.add('blink');
+                setTimeout(() => { tape.style.transform = "translateX(-50px)"; }, 500);
+                setTimeout(() => { tape.style.transform = "translateX(-100px)"; screen.innerText = "> PROCESSING: State q1. Oh no, a '0'. Panic.";}, 1500);
+                setTimeout(() => { light.classList.remove('blink'); screen.innerText = "> HALT: Task failed successfully.";}, 2500);
+                break;
+
+            case 'ntm':
+                screen.innerText = "> FORKING REALITY: Trying paths A, B, and C simultaneously.";
+                light.classList.add('blink');
+                // Jitter effect
+                let jitter = setInterval(() => {
+                    tape.style.transform = `translateX(${Math.random()*10 - 5}px)`;
+                }, 100);
+                setTimeout(() => { 
+                    clearInterval(jitter);
+                    tape.style.transform = "translateX(-100px)"; 
+                    screen.innerText = "> LUCKY GUESS: Path B accepted. Ignoring the failures in paths A and C.";
+                    light.classList.remove('blink');
+                }, 2000);
+                break;
+            
+            case 'mtm':
+                screen.innerText = "> MULTITASKING: Moving all tapes randomly to look busy.";
+                document.getElementById('mtm-light1').classList.add('blink');
+                document.getElementById('mtm-light2').classList.add('blink');
+                document.getElementById('mtm-light3').classList.add('blink');
+                
+                setTimeout(() => { document.getElementById('mtm-tape1').style.transform = "translateX(-50px)"; }, 500);
+                setTimeout(() => { document.getElementById('mtm-tape2').style.transform = "translateX(50px)"; }, 800);
+                setTimeout(() => { document.getElementById('mtm-tape3').style.transform = "translateX(-100px)"; }, 1200);
+                
+                setTimeout(() => { 
+                    screen.innerText = "> ERROR: Tapes tangled. Too much bureaucracy. Shutting down.";
+                    document.querySelectorAll('.sensor-light').forEach(l => l.classList.remove('blink'));
+                 }, 2500);
+                break;
+
+            case 'utm':
+                screen.innerText = "> READING RULES: Okay, I need to pretend to be Machine X...";
+                light.classList.add('blink');
+                const virtual = document.getElementById('utm-virtual-output');
+                
+                setTimeout(() => { tape.style.transform = "translateX(-50px)"; virtual.innerText = "Simulating step 1...";}, 1000);
+                setTimeout(() => { tape.style.transform = "translateX(-100px)"; virtual.innerText = "Simulating step 2...";}, 2000);
+                setTimeout(() => { 
+                    light.classList.remove('blink');
+                    screen.innerText = "> IDENTITY CRISIS COMPLETE. The simulated machine halted.";
+                    virtual.innerText = "[SIMULATION HALTED]";
+                }, 3000);
+                break;
+        }
+    }
+</script>
+
+</body>
+</html>
